@@ -1,5 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35549594/README.md)
-# Keyzen 打字课 1.0.0
+# Keyzen 打字课 1.1.0
 
 面向零基础用户的 Windows 打字练习程序。采用 Win32 原生界面，32 位，无需安装运行库，可离线使用。
 
@@ -13,11 +12,11 @@
 
 ## 发布包
 
-`Keyzen-1.0.0-win32.zip` 为运行包，包含 exe、data、start.bat 与说明文件。
+`Keyzen-1.1.0-win32.zip` 为运行包，包含 exe、data、start.bat 与说明文件。
 
-`Keyzen-1.0.0-source.zip` 为源码包，额外包含 src、res、docs 与 build.bat，并附预编译 exe。两个包解压后均可通过 start.bat 启动。
+`Keyzen-1.1.0-source.zip` 为源码包，额外包含 src、res、docs 与 build.bat，并附预编译 exe。两个包解压后均可通过 start.bat 启动。
 
-`Keyzen-1.0.0-setup.exe` 为安装包，默认安装到 `%LOCALAPPDATA%\Programs\Keyzen`，创建开始菜单快捷方式。卸载时保留 `%APPDATA%\Keyzen` 中的用户进度。
+`Keyzen-1.1.0-setup.exe` 为安装包，默认安装到 `%LOCALAPPDATA%\Programs\Keyzen`，创建开始菜单和桌面快捷方式。卸载时保留 `%APPDATA%\Keyzen` 中的用户进度。
 
 ## 功能
 
@@ -26,6 +25,8 @@
 文章练习支持 TXT、EPUB 导入，或通过 DeepSeek 生成。中文内容转换为无声调拼音后输入，不依赖中文输入法。
 
 弹幕游戏中，英文单词或拼音自上方下落，输入正确后消失。英文模式显示中文释义，拼音模式显示汉字。角色固定于底部。难度分为简单、普通、困难，影响下落速度、生成间隔与生命值。
+
+联机比赛使用局域网 TCP，房主创建房间后把本机地址告诉其他人，最多 8 人加入。所有人输入同一段文字，右侧实时显示每个人的进度，先完成的人获胜。端口固定为 47821，防火墙需允许 Keyzen。
 
 ## 操作
 
@@ -95,7 +96,7 @@ Windows XP 使用 SimSun 与 Courier New，Vista 及以上使用微软雅黑与 
 build.bat
 ```
 
-产物位于 `dist\Keyzen\`。手动编译时，关键参数为 `-m32 -std=c++98 -D_WIN32_WINNT=0x0501`，链接 `winhttp gdi32 user32 shell32 comdlg32 ole32 uuid`。
+产物位于 `dist\Keyzen\`。手动编译时，关键参数为 `-m32 -std=c++98 -D_WIN32_WINNT=0x0501`，链接 `winhttp gdi32 user32 shell32 comdlg32 ole32 uuid ws2_32`。
 
 源码结构：
 
@@ -108,6 +109,8 @@ src/pinyin.cpp      中文转拼音
 src/epub.cpp        EPUB 解压与 HTML 转文本
 src/typing.cpp      计时、准确率、错误按键
 src/game.cpp        弹幕逻辑
+src/race.cpp        局域网联机比赛
+src/race.h          联机协议与状态声明
 src/http.cpp        DeepSeek 请求与 JSON
 src/third_party/    miniz
 ```
@@ -125,3 +128,4 @@ Windows XP 无法使用 DeepSeek 生成，其余功能正常。
 ## 第三方
 
 EPUB 解压使用 miniz，拼音数据来自 pinyin-data，均为 MIT 许可。完整声明见 `THIRD_PARTY.md`。
+

@@ -1,0 +1,14 @@
+# 本地构建与临时文件
+build/
+.tools/
+.tmp/
+.chrome*/
+dist/Keyzen/
+dist/Keyzen-1.1.0/
+dist/Keyzen-1.1.0-source/
+
+# 运行日志与本地进度
+progress.ini
+selftest.log
+race_debug.log
+crash.log

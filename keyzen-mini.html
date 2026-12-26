@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyzen 打字课 极简版</title>
+<style>
+:root {
+  --bg: #f6f1e8;
+  --surface: #fffdf8;
+  --surface-2: #f9f5ec;
+  --ink: #212428;
+  --soft: #585249;
+  --muted: #7a7164;
+  --line: #e5dbca;
+  --accent: #0f766e;
+  --accent-dark: #09544f;
+  --accent-soft: #d8ece7;
+  --red: #b91c1c;
+  --red-soft: #fde9e4;
+  --shadow: 0 14px 40px rgba(33, 36, 40, 0.06);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+.site-header {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  min-height: 82px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  text-align: left;
+}
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--surface);
+  display: grid;
+  place-items: center;
+  font: 700 22px/1 Consolas, "Courier New", monospace;
+}
+.brand-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.brand-name small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.brand-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-btn {
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: background 160ms ease, color 160ms ease;
+}
+.nav-btn:hover { background: rgba(255, 253, 248, 0.8); color: var(--accent-dark); }
+.nav-btn.is-active { color: var(--accent-dark); background: var(--surface); }
+.is-typing .nav { opacity: 0.35; pointer-events: none; }
+
+.shell {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 24px 48px;
+  flex: 1 0 auto;
+}
+.course-grid {
+  display: grid;
+  grid-template-columns: 326px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.side { min-width: 0; }
+.side-head h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.side-head p {
+  margin: 7px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lesson-list { display: grid; gap: 8px; }
+.lesson {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.lesson:hover:not(:disabled), .lesson:focus-visible {
+  background: var(--surface);
+  border-color: var(--accent);
+  outline: none;
+  transform: translateX(2px);
+}
+.lesson.is-selected {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.lesson:disabled { cursor: not-allowed; color: var(--muted); background: var(--surface-2); }
+.lesson-num {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 600 12px/1 Consolas, "Courier New", monospace;
+}
+.lesson.is-selected .lesson-num, .lesson.is-done .lesson-num {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.lesson-copy strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.lesson-copy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lesson-state {
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.lesson.is-done .lesson-state { color: var(--accent-dark); }
+.side-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.55);
+  color: var(--muted);
+  font-size: 11px;
+}
+.side-foot strong { color: var(--ink); font: 700 12px/1 Consolas, "Courier New", monospace; }
+
+.detail-card {
+  min-height: 454px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.detail-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: var(--accent);
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.detail-head h2 {
+  margin: 10px 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.detail-head p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.key-label {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.key-chip {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--soft);
+  font: 600 12px/1 Consolas, "Courier New", monospace;
+}
+.detail-progress {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 220px) auto;
+  gap: 12px;
+  align-items: center;
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.progress-track {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 220ms ease;
+}
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 30px;
+}
+.detail-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 34px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.detail-notes span::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+.btn {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 11px 20px;
+  min-height: 40px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.btn:hover:not(:disabled) { background: var(--accent-dark); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+.hint-line { color: var(--muted); font-size: 10px; }
+
+.free-grid, .about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.panel h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+  line-height: 1.2;
+}
+.panel .lead {
+  margin: 0 0 20px;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+textarea {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 14px;
+  font: 13px/1.8 Consolas, "Courier New", monospace;
+  outline: none;
+}
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+.form-note { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.form-note.is-error { color: var(--red); }
+.about-list {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-list li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--soft);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.about-list strong { color: var(--ink); margin-right: 4px; }
+
+.typing-wrap { max-width: 980px; margin: 0 auto; }
+.typing-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.typing-title h2 {
+  margin: 4px 0 0;
+  font-size: 25px;
+  line-height: 1.2;
+}
+.typing-title p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.typing-top-right { min-width: 180px; text-align: right; }
+.typing-counter {
+  color: var(--muted);
+  font: 11px/1 Consolas, "Courier New", monospace;
+  margin-bottom: 8px;
+}
+.typing-top .progress-track { background: var(--surface-2); }
+.typing-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+.stat { padding: 0 16px; border-left: 1px solid var(--line); }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.stat-label { display: block; color: var(--muted); font-size: 9px; }
+.stat-value {
+  display: block;
+  margin-top: 5px;
+  font: 700 24px/1.1 Consolas, "Courier New", monospace;
+  color: var(--ink);
+}
+.text-panel {
+  min-height: 248px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.text-panel.is-error { border-color: var(--red); background: var(--red-soft); }
+.text-display {
+  width: 100%;
+  font: 500 26px/1.75 Consolas, "Courier New", monospace;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  word-break: break-word;
+}
+.char { color: var(--ink); }
+.char.is-pending { color: #8c8374; }
+.char.is-done { color: #9a9285; }
+.char.is-current {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.char.is-space.is-current {
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 3px solid var(--accent);
+  border-radius: 0;
+}
+.typing-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.next-hint { color: var(--soft); }
+.next-hint strong { color: var(--accent-dark); font-weight: 700; }
+.typing-foot {
+  margin-top: 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.result-card {
+  padding: 10px 4px 2px;
+  text-align: center;
+}
+.result-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.result-badge.is-fail { background: var(--red-soft); color: var(--red); }
+.result-card h3 { margin: 12px 0 6px; font-size: 28px; line-height: 1.2; }
+.result-card p { margin: 0; color: var(--soft); font-size: 12px; }
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.result-stat {
+  padding: 13px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.result-stat span { display: block; color: var(--muted); font-size: 9px; }
+.result-stat strong { display: block; margin-top: 5px; font: 700 20px/1 Consolas, "Courier New", monospace; }
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.site-footer {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 28px;
+  color: var(--muted);
+  font-size: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .course-grid, .free-grid, .about-grid { grid-template-columns: 1fr; }
+  .detail-card { min-height: 0; }
+  .typing-title h2 { font-size: 22px; }
+  .text-display { font-size: 21px; }
+}
+@media (max-width: 640px) {
+  .site-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .nav { width: 100%; }
+  .nav-btn { flex: 1; }
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .stats { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .typing-top { flex-direction: column; }
+  .typing-top-right { width: 100%; text-align: left; }
+  .typing-card { padding: 16px; }
+  .text-panel { padding: 16px; min-height: 210px; }
+  .text-display { font-size: 19px; }
+  .result-stats { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <button class="brand" id="brandBtn" type="button" aria-label="返回课程">
+    <span class="brand-mark">K</span>
+    <span>
+      <span class="brand-name">Keyzen 打字课 <small>极简版</small></span>
+      <span class="brand-sub">准确率优先</span>
+    </span>
+  </button>
+  <nav class="nav" id="mainNav" aria-label="主导航">
+    <button class="nav-btn is-active" type="button" data-screen="course">课程</button>
+    <button class="nav-btn" type="button" data-screen="free">自由练习</button>
+    <button class="nav-btn" type="button" data-screen="about">关于</button>
+  </nav>
+</header>
+
+<main class="shell">
+  <section class="screen" id="screen-course">
+    <div class="course-grid">
+      <aside class="side">
+        <div class="side-head">
+          <h1>选择练习</h1>
+          <p>鼠标移入查看说明</p>
+        </div>
+        <div class="lesson-list" id="lessonList"></div>
+        <div class="side-foot"><span>已通过</span><strong id="passedCount">0 / 6</strong></div>
+      </aside>
+
+      <section class="detail-card" id="detailCard">
+        <div class="detail-head">
+          <div class="eyebrow">课程</div>
+          <h2 id="detailTitle">F 和 J</h2>
+          <p id="detailDesc">食指置于 F、J 键的凸起处</p>
+        </div>
+        <div class="key-label">本课按键</div>
+        <div class="key-row" id="detailKeys"></div>
+        <div class="detail-progress">
+          <span>课程进度</span>
+          <div class="progress-track"><i id="detailBar"></i></div>
+          <span id="detailProgress">0 / 6</span>
+        </div>
+        <div class="detail-actions">
+          <button class="btn" id="startLessonBtn" type="button">开始第 1 课</button>
+          <span class="hint-line" id="detailHint">准确率达到 90% 解锁下一课</span>
+        </div>
+        <div class="detail-notes">
+          <span>眼睛看屏幕</span>
+          <span>错误输入不推进</span>
+          <span>准确率优先</span>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-free" hidden>
+    <div class="free-grid">
+      <section class="panel">
+        <div class="eyebrow">自由练习</div>
+        <h2>输入任意英文文本</h2>
+        <p class="lead">把文章、句子或单词粘贴进来，错误输入不推进，正确后继续</p>
+        <textarea id="freeText" spellcheck="false" aria-label="练习文本">the quick brown fox jumps over the lazy dog while the sun sets behind the quiet hills and a cool wind moves across the open field</textarea>
+        <div class="form-row">
+          <button class="btn" id="startFreeBtn" type="button">开始练习</button>
+          <button class="btn btn-secondary" id="clearFreeBtn" type="button">清空</button>
+          <span class="form-note" id="freeNote">仅支持英文、数字和常用符号</span>
+        </div>
+      </section>
+      <aside class="panel">
+        <div class="eyebrow">练习提示</div>
+        <h2>先准确，再速度</h2>
+        <p class="lead">眼睛看屏幕，不要看键盘。手指放回基准键，错误时停下来确认</p>
+        <ul class="about-list">
+          <li><strong>基准键</strong>左手 ASDF，右手 JKL;</li>
+          <li><strong>定位</strong>F 和 J 键帽有凸起</li>
+          <li><strong>输入法</strong>练习前切换到英文状态</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-about" hidden>
+    <div class="about-grid">
+      <section class="panel">
+        <div class="eyebrow">关于</div>
+        <h2>Keyzen 打字课 极简版</h2>
+        <p class="lead">一个单文件 HTML 打字练习页。无需安装，无需联网，双击即可使用</p>
+        <ul class="about-list">
+          <li><strong>课程</strong>基准键入门与复习</li>
+          <li><strong>自由练习</strong>粘贴任意英文文本</li>
+          <li><strong>进度</strong>保存在当前浏览器 localStorage</li>
+        </ul>
+      </section>
+      <aside class="panel">
+        <div class="eyebrow">说明</div>
+        <h2>范围</h2>
+        <p class="lead">极简版保留课程输入与准确率规则。文章导入、中文转拼音、DeepSeek 和联机比赛在桌面版中提供</p>
+        <ul class="about-list">
+          <li>完整桌面版 1.1.0</li>
+          <li>Windows XP 至 11</li>
+          <li>MIT License</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen typing-wrap" id="screen-typing" hidden>
+    <div class="typing-top">
+      <div class="typing-title">
+        <button class="btn btn-secondary" id="typingBackBtn" type="button">返回</button>
+        <div class="eyebrow" id="typingKicker" style="margin-top:14px">第 1 课</div>
+        <h2 id="typingTitle">F 和 J</h2>
+      </div>
+      <div class="typing-top-right">
+        <div class="typing-counter" id="typingCounter">0 / 0</div>
+        <div class="progress-track"><i id="typingBar"></i></div>
+      </div>
+    </div>
+
+    <div class="typing-card">
+      <div id="typingLive">
+        <div class="stats">
+          <div class="stat"><span class="stat-label">速度</span><span class="stat-value" id="statSpeed">0</span></div>
+          <div class="stat"><span class="stat-label">准确率</span><span class="stat-value" id="statAccuracy">100%</span></div>
+          <div class="stat"><span class="stat-label">时间</span><span class="stat-value" id="statTime">0:00</span></div>
+          <div class="stat"><span class="stat-label">错误</span><span class="stat-value" id="statErrors">0</span></div>
+        </div>
+        <div class="text-panel" id="textPanel"><div class="text-display" id="textDisplay"></div></div>
+        <div class="typing-bottom">
+          <div class="next-hint" id="nextHint">下一键 J，右手食指</div>
+          <div>错误输入不推进</div>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultPanel" hidden>
+        <div class="result-badge" id="resultBadge">通过</div>
+        <h3 id="resultTitle">本课通过</h3>
+        <p id="resultNote">准确率达到 90%</p>
+        <div class="result-stats">
+          <div class="result-stat"><span>速度</span><strong id="resultSpeed">0</strong></div>
+          <div class="result-stat"><span>准确率</span><strong id="resultAccuracy">100%</strong></div>
+          <div class="result-stat"><span>时间</span><strong id="resultTime">0:00</strong></div>
+          <div class="result-stat"><span>错误</span><strong id="resultErrors">0</strong></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn" id="retryBtn" type="button">再练一次</button>
+          <button class="btn btn-secondary" id="nextLessonBtn" type="button">下一课</button>
+          <button class="btn btn-secondary" id="resultBackBtn" type="button">返回课程</button>
+        </div>
+      </div>
+    </div>
+    <div class="typing-foot">Esc 返回</div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>本地存储</span>
+  <span>版本 1.1.0</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var LESSONS = [
+    { title: "F 和 J", desc: "食指置于 F、J 键的凸起处", keys: "fj", short: "F J", target: 52 },
+    { title: "D 和 K", desc: "中指放在 D、K 键上，食指回到 F、J", keys: "fjdk", short: "F J D K", target: 58 },
+    { title: "S 和 L", desc: "无名指放在 S、L 键上，手腕保持放松", keys: "fjdksl", short: "F J D K S L", target: 64 },
+    { title: "A 和分号", desc: "小指放在 A、分号键上，手掌不要移动", keys: "fjdksla;", short: "F J D K S L A ;", target: 68 },
+    { title: "G 和 H", desc: "食指从基准键移到 G、H，其他手指保持不动", keys: "fjdkslgh", short: "G H", target: 70 },
+    { title: "基准行复习", desc: "混合练习基准行全部按键", keys: "fjdkslagh;", short: "ASDF JKL;", target: 76 }
+  ];
+
+  var FINGERS = {
+    "f": "左手食指", "g": "左手食指",
+    "j": "右手食指", "h": "右手食指",
+    "d": "左手中指", "k": "右手中指",
+    "s": "左手无名指", "l": "右手无名指",
+    "a": "左手小指", ";": "右手小指"
+  };
+
+  var STORE_KEY = "keyzen-mini-progress-v1";
+  var state = {
+    screen: "course",
+    selected: 0,
+    typing: null,
+    lastScreen: "course"
+  };
+
+  var progress = loadProgress();
+  var spans = [];
+  var flashTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function loadProgress() {
+    var fallback = { passed: LESSONS.map(function () { return false; }), best: LESSONS.map(function () { return 0; }) };
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return fallback;
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.passed)) return fallback;
+      for (var i = 0; i < LESSONS.length; i++) {
+        fallback.passed[i] = !!data.passed[i];
+        fallback.best[i] = Number(data.best && data.best[i]) || 0;
+      }
+    } catch (err) {}
+    return fallback;
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (err) {}
+  }
+
+  function passedTotal() {
+    var n = 0;
+    for (var i = 0; i < progress.passed.length; i++) if (progress.passed[i]) n++;
+    return n;
+  }
+
+  function isUnlocked(index) {
+    return index === 0 || !!progress.passed[index - 1];
+  }
+
+  function setScreen(name) {
+    state.screen = name;
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].hidden = screens[i].id !== "screen-" + name;
+    }
+    var navs = document.querySelectorAll(".nav-btn");
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle("is-active", navs[j].getAttribute("data-screen") === name);
+    }
+    document.body.classList.toggle("is-typing", name === "typing");
+    if (name === "course") renderCourse();
+    if (name === "free") $("freeNote").classList.remove("is-error");
+    window.scrollTo(0, 0);
+  }
+
+  function renderCourse() {
+    var list = $("lessonList");
+    list.innerHTML = "";
+    for (var i = 0; i < LESSONS.length; i++) {
+      var lesson = LESSONS[i];
+      var unlocked = isUnlocked(i);
+      var done = !!progress.passed[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lesson" + (state.selected === i ? " is-selected" : "") + (done ? " is-done" : "");
+      btn.disabled = !unlocked;
+      btn.setAttribute("data-index", String(i));
+      btn.innerHTML = '<span class="lesson-num">' + (i + 1) + '</span>' +
+        '<span class="lesson-copy"><strong></strong><small></small></span>' +
+        '<span class="lesson-state"></span>';
+      btn.querySelector("strong").textContent = lesson.title;
+      btn.querySelector("small").textContent = lesson.short;
+      btn.querySelector(".lesson-state").textContent = done ? "已完成" : (unlocked ? "可练习" : "锁定");
+      (function (index) {
+        btn.addEventListener("mouseenter", function () { selectLesson(index); });
+        btn.addEventListener("focus", function () { selectLesson(index); });
+        btn.addEventListener("click", function () { if (isUnlocked(index)) startLesson(index); });
+      })(i);
+      list.appendChild(btn);
+    }
+    $("passedCount").textContent = passedTotal() + " / " + LESSONS.length;
+    renderDetail();
+  }
+
+  function selectLesson(index) {
+    if (state.screen !== "course") return;
+    state.selected = index;
+    var rows = document.querySelectorAll(".lesson");
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.toggle("is-selected", Number(rows[i].getAttribute("data-index")) === index);
+    }
+    renderDetail();
+  }
+
+  function renderDetail() {
+    var i = state.selected;
+    var lesson = LESSONS[i];
+    var unlocked = isUnlocked(i);
+    var done = !!progress.passed[i];
+    $("detailTitle").textContent = lesson.title;
+    $("detailDesc").textContent = lesson.desc;
+    var keys = $("detailKeys");
+    keys.innerHTML = "";
+    for (var k = 0; k < lesson.keys.length; k++) {
+      var chip = document.createElement("span");
+      chip.className = "key-chip";
+      chip.textContent = lesson.keys[k] === ";" ? ";" : lesson.keys[k].toUpperCase();
+      keys.appendChild(chip);
+    }
+    $("detailProgress").textContent = passedTotal() + " / " + LESSONS.length;
+    $("detailBar").style.width = ((passedTotal() / LESSONS.length) * 100) + "%";
+    var start = $("startLessonBtn");
+    start.disabled = !unlocked;
+    if (!unlocked) {
+      start.textContent = "需完成上一课";
+      $("detailHint").textContent = "先通过上一课";
+    } else if (done) {
+      start.textContent = "复习第 " + (i + 1) + " 课";
+      $("detailHint").textContent = progress.best[i] ? "最高 " + progress.best[i] + " WPM" : "准确率达到 90% 解锁下一课";
+    } else {
+      start.textContent = "开始第 " + (i + 1) + " 课";
+      $("detailHint").textContent = "准确率达到 90% 解锁下一课";
+    }
+  }
+
+  function generateText(lesson) {
+    var chars = lesson.keys.split("");
+    var out = [];
+    var newKeys = chars.slice(-2);
+    var first = newKeys[Math.floor(Math.random() * newKeys.length)] + newKeys[Math.floor(Math.random() * newKeys.length)];
+    out.push(first);
+    var length = first.length;
+    while (length < lesson.target) {
+      var size = 2 + Math.floor(Math.random() * 3);
+      var token = "";
+      for (var i = 0; i < size; i++) token += chars[Math.floor(Math.random() * chars.length)];
+      out.push(token);
+      length += token.length + 1;
+    }
+    return out.join(" ");
+  }
+
+  function normalizeText(text) {
+    var value = String(text || "");
+    value = value.replace(/[\r\n\t]+/g, " ");
+    value = value.replace(/[^\x20-\x7E]/g, "");
+    value = value.replace(/\s+/g, " ").trim();
+    if (value.length > 600) value = value.slice(0, 600);
+    return value;
+  }
+
+  function startLesson(index) {
+    if (!isUnlocked(index)) return;
+    var lesson = LESSONS[index];
+    startTyping({
+      mode: "lesson",
+      lessonIndex: index,
+      title: lesson.title,
+      kicker: "第 " + (index + 1) + " 课",
+      target: generateText(lesson),
+      source: "course"
+    });
+  }
+
+  function startTyping(data) {
+    state.lastScreen = data.source || "course";
+    state.typing = {
+      mode: data.mode,
+      lessonIndex: data.lessonIndex,
+      kicker: data.kicker,
+      title: data.title,
+      target: data.target,
+      index: 0,
+      errors: 0,
+      start: null,
+      end: null,
+      finished: false
+    };
+    $("typingKicker").textContent = data.kicker;
+    $("typingTitle").textContent = data.title;
+    $("typingLive").hidden = false;
+    $("resultPanel").hidden = true;
+    $("textPanel").classList.remove("is-error");
+    buildText();
+    renderLive();
+    setScreen("typing");
+  }
+
+  function buildText() {
+    var t = state.typing;
+    var display = $("textDisplay");
+    display.innerHTML = "";
+    spans = [];
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < t.target.length; i++) {
+      var span = document.createElement("span");
+      span.className = "char" + (t.target[i] === " " ? " is-space" : "");
+      span.textContent = t.target[i] === " " ? "\u00a0" : t.target[i];
+      fragment.appendChild(span);
+      spans.push(span);
+    }
+    display.appendChild(fragment);
+    updateCursor();
+  }
+
+  function updateCursor() {
+    var t = state.typing;
+    if (!t) return;
+    for (var i = 0; i < spans.length; i++) {
+      spans[i].classList.toggle("is-done", i < t.index);
+      spans[i].classList.toggle("is-current", i === t.index);
+      spans[i].classList.toggle("is-pending", i > t.index);
+    }
+    var counter = $("typingCounter");
+    counter.textContent = t.index + " / " + t.target.length;
+    $("typingBar").style.width = (t.target.length ? (t.index / t.target.length) * 100 : 0) + "%";
+  }
+
+  function updateHint() {
+    var t = state.typing;
+    var hint = $("nextHint");
+    if (!t || t.finished) { hint.textContent = ""; return; }
+    if (t.index >= t.target.length) { hint.textContent = "已完成"; return; }
+    var ch = t.target[t.index];
+    if (ch === " ") {
+      hint.innerHTML = '下一键 <strong>空格</strong>';
+      return;
+    }
+    var finger = FINGERS[ch] || "对应手指";
+    hint.innerHTML = '下一键 <strong>' + escapeHtml(ch.toUpperCase()) + '</strong>，' + finger;
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function formatTime(ms) {
+    var total = Math.max(0, Math.floor(ms / 1000));
+    var mins = Math.floor(total / 60);
+    var secs = total % 60;
+    return mins + ":" + (secs < 10 ? "0" + secs : String(secs));
+  }
+
+  function statsOf(t) {
+    var elapsed = t.start ? ((t.end || performance.now()) - t.start) : 0;
+    var minutes = elapsed / 60000;
+    var wpm = minutes > 0 ? Math.round((t.index / 5) / minutes) : 0;
+    var total = t.index + t.errors;
+    var accuracy = total > 0 ? Math.round((t.index / total) * 100) : 100;
+    return { wpm: wpm, accuracy: accuracy, elapsed: elapsed, errors: t.errors };
+  }
+
+  function renderLive() {
+    var t = state.typing;
+    if (!t || t.finished) return;
+    var s = statsOf(t);
+    $("statSpeed").textContent = String(s.wpm);
+    $("statAccuracy").textContent = s.accuracy + "%";
+    $("statTime").textContent = formatTime(s.elapsed);
+    $("statErrors").textContent = String(s.errors);
+    updateCursor();
+    updateHint();
+  }
+
+  function typeChar(ch) {
+    var t = state.typing;
+    if (!t || t.finished) return;
+    if (t.start === null) t.start = performance.now();
+    if (ch === t.target[t.index]) {
+      t.index++;
+      renderLive();
+      if (t.index >= t.target.length) finishTyping();
+    } else {
+      t.errors++;
+      renderLive();
+      var panel = $("textPanel");
+      panel.classList.add("is-error");
+      if (flashTimer) clearTimeout(flashTimer);
+      flashTimer = setTimeout(function () { panel.classList.remove("is-error"); }, 180);
+    }
+  }
+
+  function finishTyping() {
+    var t = state.typing;
+    if (!t || t.finished) return;
+    t.finished = true;
+    t.end = performance.now();
+    var s = statsOf(t);
+    var passed = t.mode === "free" || s.accuracy >= 90;
+    if (t.mode === "lesson" && passed) {
+      progress.passed[t.lessonIndex] = true;
+      if (s.wpm > progress.best[t.lessonIndex]) progress.best[t.lessonIndex] = s.wpm;
+      saveProgress();
+    }
+    $("typingLive").hidden = true;
+    $("resultPanel").hidden = false;
+    var badge = $("resultBadge");
+    badge.classList.toggle("is-fail", !passed);
+    badge.textContent = passed ? "通过" : "未通过";
+    $("resultTitle").textContent = passed
+      ? (t.mode === "free" ? "练习完成" : "本课通过")
+      : "准确率未达标";
+    if (t.mode === "lesson") {
+      if (passed) {
+        $("resultNote").textContent = t.lessonIndex + 1 < LESSONS.length
+          ? "准确率 " + s.accuracy + "%，下一课已解锁"
+          : "准确率 " + s.accuracy + "%，全部课程完成";
+      } else {
+        $("resultNote").textContent = "准确率 " + s.accuracy + "%，需要 90% 解锁下一课";
+      }
+    } else {
+      $("resultNote").textContent = "准确率 " + s.accuracy + "%，已输入 " + t.index + " 个字符";
+    }
+    $("resultSpeed").textContent = String(s.wpm);
+    $("resultAccuracy").textContent = s.accuracy + "%";
+    $("resultTime").textContent = formatTime(s.elapsed);
+    $("resultErrors").textContent = String(s.errors);
+    var next = $("nextLessonBtn");
+    var canNext = t.mode === "lesson" && passed && t.lessonIndex + 1 < LESSONS.length;
+    next.hidden = !canNext;
+    if (canNext) next.textContent = "下一课";
+    $("retryBtn").textContent = "再练一次";
+    $("resultBackBtn").textContent = t.mode === "free" ? "返回自由练习" : "返回课程";
+    renderCourse();
+  }
+
+  function leaveTyping() {
+    if (state.screen !== "typing") return;
+    state.typing = null;
+    setScreen(state.lastScreen || "course");
+  }
+
+  function retryTyping() {
+    var old = state.typing;
+    if (!old) return;
+    if (old.mode === "lesson") {
+      startTyping({
+        mode: "lesson",
+        lessonIndex: old.lessonIndex,
+        title: old.title,
+        kicker: old.kicker,
+        target: old.target,
+        source: "course"
+      });
+    } else {
+      startTyping({
+        mode: "free",
+        title: old.title,
+        kicker: old.kicker,
+        target: old.target,
+        source: "free"
+      });
+    }
+  }
+
+  function nextLesson() {
+    var old = state.typing;
+    if (!old || old.mode !== "lesson") return;
+    var next = old.lessonIndex + 1;
+    if (next < LESSONS.length && isUnlocked(next)) startLesson(next);
+  }
+
+  $("startLessonBtn").addEventListener("click", function () {
+    if (isUnlocked(state.selected)) startLesson(state.selected);
+  });
+
+  $("startFreeBtn").addEventListener("click", function () {
+    var text = normalizeText($("freeText").value);
+    var note = $("freeNote");
+    if (text.length < 8) {
+      note.textContent = "文本太短，至少输入 8 个字符";
+      note.classList.add("is-error");
+      return;
+    }
+    note.textContent = "仅支持英文、数字和常用符号";
+    note.classList.remove("is-error");
+    startTyping({
+      mode: "free",
+      title: "自由练习",
+      kicker: "自定义文本",
+      target: text,
+      source: "free"
+    });
+  });
+
+  $("clearFreeBtn").addEventListener("click", function () {
+    $("freeText").value = "";
+    $("freeText").focus();
+    $("freeNote").textContent = "仅支持英文、数字和常用符号";
+    $("freeNote").classList.remove("is-error");
+  });
+
+  $("typingBackBtn").addEventListener("click", leaveTyping);
+  $("resultBackBtn").addEventListener("click", leaveTyping);
+  $("retryBtn").addEventListener("click", retryTyping);
+  $("nextLessonBtn").addEventListener("click", nextLesson);
+
+  $("brandBtn").addEventListener("click", function () {
+    if (state.screen !== "typing") setScreen("course");
+  });
+
+  var navButtons = document.querySelectorAll(".nav-btn");
+  for (var i = 0; i < navButtons.length; i++) {
+    navButtons[i].addEventListener("click", function () {
+      if (state.screen === "typing") return;
+      setScreen(this.getAttribute("data-screen"));
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (state.screen !== "typing") return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      leaveTyping();
+      return;
+    }
+    var t = state.typing;
+    if (!t || t.finished) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.length !== 1) return;
+    if (event.key < " " || event.key > "~") return;
+    event.preventDefault();
+    typeChar(event.key);
+  });
+
+  setInterval(function () {
+    if (state.screen === "typing" && state.typing && !state.typing.finished) renderLive();
+  }, 120);
+
+  var params = new URLSearchParams(location.search);
+  var requested = params.get("screen");
+  if (requested === "free" || requested === "about") setScreen(requested);
+  else setScreen("course");
+})();
+</script>
+</body>
+</html>
+
